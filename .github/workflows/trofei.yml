@@ -1,0 +1,35 @@
+name: Aggiorna trofei
+
+on:
+  workflow_dispatch: # tasto "Run workflow"
+  schedule:
+    - cron: "17 4 * * *" # ogni giorno alle 4:17 UTC (5:17 in Italia, 6:17 d'estate)
+
+permissions:
+  contents: write # serve per salvare trofei.json
+
+concurrency: trofei
+
+jobs:
+  aggiorna:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Installa psn-api (versione bloccata)
+        run: npm install --no-save --no-package-lock --ignore-scripts psn-api@2.18.1
+
+      - name: Leggi i trofei
+        env:
+          PSN_NPSSO: ${{ secrets.PSN_NPSSO }}
+          PSN_ID: Giopad55
+        run: node trofei.mjs
+
+      - name: Salva trofei.json
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add trofei.json
+          git commit -m "Aggiorna trofei"
+          git push
